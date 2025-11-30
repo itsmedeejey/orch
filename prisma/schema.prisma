@@ -1,0 +1,161 @@
+
+datasource db {
+  provider = "postgresql"
+
+}
+
+generator client {
+  provider = "prisma-client"
+  output = "./generated"
+}
+
+
+// -------------------------
+// User & Workspace Models
+// -------------------------
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  workspaces   WorkspaceMember[]
+}
+
+model Workspace {
+  id           String           @id @default(uuid())
+  name         String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  members      WorkspaceMember[]
+  connections  Connection[]
+  schedules    Schedule[]
+  syncJobs     SyncJob[]
+}
+
+model WorkspaceMember {
+  id           String      @id @default(uuid())
+  role         WorkspaceRole @default(MEMBER)
+  userId       String
+  workspaceId  String
+
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace    Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime    @default(now())
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+
+// -------------------------
+// Connections (Shopify / WooCommerce / Google Sheets)
+// -------------------------
+model Connection {
+  id           String           @id @default(uuid())
+  type         ConnectionType
+  workspaceId  String
+  // secure encrypted token values
+  accessToken  String?
+  apiKey       String?
+  apiSecret    String?
+  shopDomain   String? // Shopify only
+  wooBaseUrl   String? // WooCommerce only
+  sheetsToken  Json?   // Google OAuth tokens
+
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  workspace    Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  schedules    Schedule[]
+  syncJobs     SyncJob[]
+}
+
+enum ConnectionType {
+  SHOPIFY
+  WOOCOMMERCE
+  GOOGLE_SHEETS
+}
+
+
+// -------------------------
+// Schedule Model (Daily / Weekly / Cron)
+// -------------------------
+model Schedule {
+  id             String      @id @default(uuid())
+  workspaceId    String
+  connectionId   String
+  cronExpression String       // e.g. "0 9 * * *" for 9 AM daily
+  timezone       String       @default("UTC")
+  isActive       Boolean      @default(true)
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connection     Connection   @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  syncJobs       SyncJob[]
+}
+
+
+// -------------------------
+// Sync Job Config (Orders / Products / Inventory / etc.)
+// -------------------------
+model SyncJob {
+  id              String        @id @default(uuid())
+  workspaceId     String
+  scheduleId      String
+  connectionId    String
+  dataType        SyncDataType  // ORDERS / PRODUCTS / CUSTOMERS / INVENTORY
+  sheetId         String?       // Google sheet ID
+  sheetName       String?       // Tab name
+  mappingConfig   Json?         // user-defined column mappings
+  lastRunAt       DateTime?     // for incremental sync
+  lastCursor      String?       // for pagination cursor
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  workspace       Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  schedule        Schedule      @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  connection      Connection    @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  runs            SyncRun[]
+}
+
+enum SyncDataType {
+  ORDERS
+  PRODUCTS
+  CUSTOMERS
+  INVENTORY
+}
+
+
+// -------------------------
+// Sync Run Logs (history)
+// -------------------------
+model SyncRun {
+  id            String       @id @default(uuid())
+  syncJobId     String
+  status        SyncStatus   @default(PENDING)
+  rowsSynced    Int?         // number of rows appended
+  errorMessage  String?
+  startedAt     DateTime     @default(now())
+  finishedAt    DateTime?
+
+  syncJob       SyncJob      @relation(fields: [syncJobId], references: [id], onDelete: Cascade)
+}
+
+enum SyncStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
