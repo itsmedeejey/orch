@@ -2,8 +2,9 @@
 {
   "compilerOptions": {
     "target": "ES2020",
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "module": "nodenext", // changed from commonJs on 3 dec
+    "moduleResolution": "nodenext", //changed from node on 3 dec
+    "ignoreDeprecations": "5.0", 
     "rootDir": ".",
     "outDir": "dist",
     "strict": true,
