@@ -1,8 +1,9 @@
+
 {
   "compilerOptions": {
     "target": "ES2020",
-    "module": "NodeNext",
-    "moduleResolution": "nodenext",
+    "module": "commonjs",
+    "moduleResolution": "node",
     "rootDir": ".",
     "outDir": "dist",
     "strict": true,
@@ -14,8 +15,7 @@
   },
   "include": [
     "src",
-    "prisma",
-    "prisma.config.ts"
+    "prisma"
   ],
   "exclude": [
     "node_modules",

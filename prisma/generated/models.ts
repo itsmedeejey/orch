@@ -8,11 +8,11 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/User.js'
-export type * from './models/Workspace.js'
-export type * from './models/WorkspaceMember.js'
-export type * from './models/Connection.js'
-export type * from './models/Schedule.js'
-export type * from './models/SyncJob.js'
-export type * from './models/SyncRun.js'
-export type * from './commonInputTypes.js'
+export type * from './models/User'
+export type * from './models/Workspace'
+export type * from './models/WorkspaceMember'
+export type * from './models/Connection'
+export type * from './models/Schedule'
+export type * from './models/SyncJob'
+export type * from './models/SyncRun'
+export type * from './commonInputTypes'

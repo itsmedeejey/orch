@@ -7,6 +7,7 @@ datasource db {
 generator client {
   provider = "prisma-client"
   output = "./generated"
+  engineType = "binary"  
 }
 
 
@@ -38,7 +39,7 @@ model Workspace {
 
 model WorkspaceMember {
   id           String      @id @default(uuid())
-  role         WorkspaceRole @default(MEMBER)
+  role         WorkspaceRole @default(OWNER)
   userId       String
   workspaceId  String
 

@@ -1,20 +1,3 @@
-/*
-  Warnings:
-
-  - The primary key for the `User` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - You are about to drop the column `lastLoginAt` on the `User` table. All the data in the column will be lost.
-  - You are about to drop the column `role` on the `User` table. All the data in the column will be lost.
-  - You are about to drop the column `tenantId` on the `User` table. All the data in the column will be lost.
-  - You are about to drop the `ApiKey` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Artifact` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `AuditLog` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Connector` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Job` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `JobRun` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Tenant` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Webhook` table. If the table is not empty, all the data it contains will be lost.
-
-*/
 -- CreateEnum
 CREATE TYPE "WorkspaceRole" AS ENUM ('OWNER', 'ADMIN', 'MEMBER');
 
@@ -27,84 +10,17 @@ CREATE TYPE "SyncDataType" AS ENUM ('ORDERS', 'PRODUCTS', 'CUSTOMERS', 'INVENTOR
 -- CreateEnum
 CREATE TYPE "SyncStatus" AS ENUM ('PENDING', 'SUCCESS', 'FAILED');
 
--- DropForeignKey
-ALTER TABLE "ApiKey" DROP CONSTRAINT "ApiKey_tenantId_fkey";
+-- CreateTable
+CREATE TABLE "User" (
+    "id" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "passwordHash" TEXT NOT NULL,
+    "name" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
--- DropForeignKey
-ALTER TABLE "Artifact" DROP CONSTRAINT "Artifact_jobRunId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Artifact" DROP CONSTRAINT "Artifact_tenantId_fkey";
-
--- DropForeignKey
-ALTER TABLE "AuditLog" DROP CONSTRAINT "AuditLog_tenantId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Connector" DROP CONSTRAINT "Connector_tenantId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Job" DROP CONSTRAINT "Job_connectorId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Job" DROP CONSTRAINT "Job_tenantId_fkey";
-
--- DropForeignKey
-ALTER TABLE "JobRun" DROP CONSTRAINT "JobRun_jobId_fkey";
-
--- DropForeignKey
-ALTER TABLE "JobRun" DROP CONSTRAINT "JobRun_tenantId_fkey";
-
--- DropForeignKey
-ALTER TABLE "User" DROP CONSTRAINT "User_tenantId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Webhook" DROP CONSTRAINT "Webhook_tenantId_fkey";
-
--- DropIndex
-DROP INDEX "User_tenantId_idx";
-
--- AlterTable
-ALTER TABLE "User" DROP CONSTRAINT "User_pkey",
-DROP COLUMN "lastLoginAt",
-DROP COLUMN "role",
-DROP COLUMN "tenantId",
-ALTER COLUMN "id" DROP DEFAULT,
-ALTER COLUMN "id" SET DATA TYPE TEXT,
-ADD CONSTRAINT "User_pkey" PRIMARY KEY ("id");
-DROP SEQUENCE "User_id_seq";
-
--- DropTable
-DROP TABLE "ApiKey";
-
--- DropTable
-DROP TABLE "Artifact";
-
--- DropTable
-DROP TABLE "AuditLog";
-
--- DropTable
-DROP TABLE "Connector";
-
--- DropTable
-DROP TABLE "Job";
-
--- DropTable
-DROP TABLE "JobRun";
-
--- DropTable
-DROP TABLE "Tenant";
-
--- DropTable
-DROP TABLE "Webhook";
-
--- DropEnum
-DROP TYPE "ConnectorType";
-
--- DropEnum
-DROP TYPE "JobStatus";
-
--- DropEnum
-DROP TYPE "UserRole";
+    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateTable
 CREATE TABLE "Workspace" (
@@ -188,6 +104,9 @@ CREATE TABLE "SyncRun" (
 
     CONSTRAINT "SyncRun_pkey" PRIMARY KEY ("id")
 );
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- AddForeignKey
 ALTER TABLE "WorkspaceMember" ADD CONSTRAINT "WorkspaceMember_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
